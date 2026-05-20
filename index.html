@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多功能单位换算工具</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #4F46E5;
+      --primary-light: #EEF2FF;
+      --secondary-color: #10B981;
+      --text-color: #1F2937;
+      --text-light: #6B7280;
+      --border-color: #E5E7EB;
+      --bg-color: #F9FAFB;
+      --white: #FFFFFF;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--primary-light) 0%, #F0FDF4 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .header h1 {
+      color: var(--white);
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .converter-section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: var(--primary-color);
+      border-radius: 2px;
+    }
+
+    .converter-box {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-group label {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.3s ease;
+      background: var(--bg-color);
+    }
+
+    .input-row input:focus {
+      border-color: var(--primary-color);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .input-row select {
+      padding: 14px 16px;
+      font-size: 14px;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--white);
+      appearance: none;
+      min-width: 120px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .input-row select:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .swap-btn {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      background: var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      margin: 0 8px;
+    }
+
+    .swap-btn:hover {
+      border-color: var(--primary-color);
+      background: var(--primary-light);
+      transform: rotate(180deg);
+    }
+
+    .swap-btn svg {
+      width: 18px;
+      height: 18px;
+      color: var(--primary-color);
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #ECFDF5 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-color);
+      word-break: break-all;
+    }
+
+    .result-unit {
+      font-size: 16px;
+      color: var(--primary-color);
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .error-message {
+      font-size: 13px;
+      color: #EF4444;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 24px 0;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--text-light);
+      background: var(--bg-color);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        border-radius: 12px;
+      }
+
+      .header {
+        padding: 20px 16px;
+      }
+
+      .header h1 {
+        font-size: 20px;
+      }
+
+      .content {
+        padding: 20px 16px;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      .input-row input {
+        width: 100%;
+      }
+
+      .input-row select {
+        width: 100%;
+        min-width: auto;
+      }
+
+      .swap-btn {
+        transform: rotate(90deg);
+        margin: 8px 0;
+      }
+
+      .swap-btn:hover {
+        transform: rotate(-90deg);
+      }
+
+      .result-value {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>单位换算工具</h1>
+      <p>支持长度、重量常用单位换算</p>
+    </div>
+
+    <div class="content">
+      <div class="converter-section">
+        <h2 class="section-title">长度换算</h2>
+        <div class="converter-box">
+          <div class="input-group">
+            <label>从</label>
+            <div class="input-row">
+              <input type="number" id="lengthFrom" placeholder="输入数值" step="any">
+              <select id="lengthFromUnit">
+                <option value="mm">毫米 (mm)</option>
+                <option value="cm">厘米 (cm)</option>
+                <option value="m">米 (m)</option>
+                <option value="km">千米 (km)</option>
+                <option value="in">英寸 (in)</option>
+                <option value="ft">英尺 (ft)</option>
+                <option value="yd">码 (yd)</option>
+                <option value="mi">英里 (mi)</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="swap-btn" onclick="swapLengthUnits()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="input-group">
+            <label>到</label>
+            <div class="input-row">
+              <input type="number" id="lengthTo" placeholder="结果" readonly>
+              <select id="lengthToUnit">
+                <option value="mm">毫米 (mm)</option>
+                <option value="cm">厘米 (cm)</option>
+                <option value="m">米 (m)</option>
+                <option value="km">千米 (km)</option>
+                <option value="in">英寸 (in)</option>
+                <option value="ft">英尺 (ft)</option>
+                <option value="yd">码 (yd)</option>
+                <option value="mi">英里 (mi)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">换算结果</div>
+            <div class="result-value" id="lengthResult">—</div>
+          </div>
+          <div class="error-message" id="lengthError">请输入有效的数字</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="converter-section">
+        <h2 class="section-title">重量换算</h2>
+        <div class="converter-box">
+          <div class="input-group">
+            <label>从</label>
+            <div class="input-row">
+              <input type="number" id="weightFrom" placeholder="输入数值" step="any">
+              <select id="weightFromUnit">
+                <option value="mg">毫克 (mg)</option>
+                <option value="g">克 (g)</option>
+                <option value="kg">千克 (kg)</option>
+                <option value="t">吨 (t)</option>
+                <option value="oz">盎司 (oz)</option>
+                <option value="lb">磅 (lb)</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="swap-btn" onclick="swapWeightUnits()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="input-group">
+            <label>到</label>
+            <div class="input-row">
+              <input type="number" id="weightTo" placeholder="结果" readonly>
+              <select id="weightToUnit">
+                <option value="mg">毫克 (mg)</option>
+                <option value="g">克 (g)</option>
+                <option value="kg">千克 (kg)</option>
+                <option value="t">吨 (t)</option>
+                <option value="oz">盎司 (oz)</option>
+                <option value="lb">磅 (lb)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">换算结果</div>
+            <div class="result-value" id="weightResult">—</div>
+          </div>
+          <div class="error-message" id="weightError">请输入有效的数字</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      多功能单位换算工具 · 适合学生课程作业
+    </div>
+  </div>
+
+  <script>
+    const lengthUnits = {
+      mm: { name: '毫米', factor: 0.001 },
+      cm: { name: '厘米', factor: 0.01 },
+      m: { name: '米', factor: 1 },
+      km: { name: '千米', factor: 1000 },
+      in: { name: '英寸', factor: 0.0254 },
+      ft: { name: '英尺', factor: 0.3048 },
+      yd: { name: '码', factor: 0.9144 },
+      mi: { name: '英里', factor: 1609.344 }
+    };
+
+    const weightUnits = {
+      mg: { name: '毫克', factor: 0.000001 },
+      g: { name: '克', factor: 0.001 },
+      kg: { name: '千克', factor: 1 },
+      t: { name: '吨', factor: 1000 },
+      oz: { name: '盎司', factor: 0.0283495 },
+      lb: { name: '磅', factor: 0.453592 }
+    };
+
+    function convertLength() {
+      const fromValue = parseFloat(document.getElementById('lengthFrom').value);
+      const fromUnit = document.getElementById('lengthFromUnit').value;
+      const toUnit = document.getElementById('lengthToUnit').value;
+      const resultElement = document.getElementById('lengthResult');
+      const errorElement = document.getElementById('lengthError');
+
+      errorElement.classList.remove('show');
+
+      if (isNaN(fromValue) || fromValue === '') {
+        errorElement.classList.add('show');
+        resultElement.textContent = '—';
+        document.getElementById('lengthTo').value = '';
+        return;
+      }
+
+      const baseValue = fromValue * lengthUnits[fromUnit].factor;
+      const result = baseValue / lengthUnits[toUnit].factor;
+
+      const formattedResult = result.toFixed(4);
+      document.getElementById('lengthTo').value = formattedResult;
+      resultElement.innerHTML = `${formattedResult} <span class="result-unit">${lengthUnits[toUnit].name}</span>`;
+    }
+
+    function convertWeight() {
+      const fromValue = parseFloat(document.getElementById('weightFrom').value);
+      const fromUnit = document.getElementById('weightFromUnit').value;
+      const toUnit = document.getElementById('weightToUnit').value;
+      const resultElement = document.getElementById('weightResult');
+      const errorElement = document.getElementById('weightError');
+
+      errorElement.classList.remove('show');
+
+      if (isNaN(fromValue) || fromValue === '') {
+        errorElement.classList.add('show');
+        resultElement.textContent = '—';
+        document.getElementById('weightTo').value = '';
+        return;
+      }
+
+      const baseValue = fromValue * weightUnits[fromUnit].factor;
+      const result = baseValue / weightUnits[toUnit].factor;
+
+      const formattedResult = result.toFixed(4);
+      document.getElementById('weightTo').value = formattedResult;
+      resultElement.innerHTML = `${formattedResult} <span class="result-unit">${weightUnits[toUnit].name}</span>`;
+    }
+
+    function swapLengthUnits() {
+      const fromUnit = document.getElementById('lengthFromUnit');
+      const toUnit = document.getElementById('lengthToUnit');
+      const temp = fromUnit.value;
+      fromUnit.value = toUnit.value;
+      toUnit.value = temp;
+      convertLength();
+    }
+
+    function swapWeightUnits() {
+      const fromUnit = document.getElementById('weightFromUnit');
+      const toUnit = document.getElementById('weightToUnit');
+      const temp = fromUnit.value;
+      fromUnit.value = toUnit.value;
+      toUnit.value = temp;
+      convertWeight();
+    }
+
+    document.getElementById('lengthFrom').addEventListener('input', convertLength);
+    document.getElementById('lengthFromUnit').addEventListener('change', convertLength);
+    document.getElementById('lengthToUnit').addEventListener('change', convertLength);
+
+    document.getElementById('weightFrom').addEventListener('input', convertWeight);
+    document.getElementById('weightFromUnit').addEventListener('change', convertWeight);
+    document.getElementById('weightToUnit').addEventListener('change', convertWeight);
+  </script>
+</body>
+</html>
